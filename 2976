@@ -1,0 +1,45 @@
+// Dijkstra's algorithm solution 1 getting TLE
+class Solution {
+public:
+    long long minimumCost(string source, string target, vector<char>& original, vector<char>& changed, vector<int>& cost) {
+        unordered_map<char, vector<pair<char, int>>>adj;
+        for(int i = 0; i<original.size(); i++){
+            adj[original[i]].push_back({changed[i], cost[i]});
+        }
+        long long ans = 0;
+        for(int i = 0; i<source.length(); i++){
+            if(source[i]!=target[i]){
+                if(find(original.begin(), original.end(), source[i]) == original.end()){
+                    return -1;
+                }
+                //run dfs and increase cost + cost + src->target smells like Dijkstra
+                int temp = dijkstra(source[i], target[i], adj);
+                if(temp==-1) return -1;
+                ans+=temp;
+            }
+        }
+        return ans;
+    }
+    int dijkstra(char src, char trgt, unordered_map<char, vector<pair<char, int>>>& adj){
+        priority_queue< pair<int, char>, vector<pair<int, char>>, greater<pair<int, char>>>pq;
+        vector<int>dist(26, INT_MAX);
+        pq.push({0, src});
+        while(!pq.empty()){
+            int currCost = pq.top().first;
+            char ch = pq.top().second;
+            pq.pop();
+            if(currCost<dist[ch-'a']){
+                dist[ch-'a'] = currCost;
+                pq.push({currCost, ch});
+            }
+
+            for(auto& pair : adj[ch]){
+                int newCost = currCost+pair.second;
+                if(newCost<dist[pair.first-'a']){
+                    pq.push({newCost, pair.first});
+                }
+            }
+        }
+        return dist[trgt-'a']!=INT_MAX?dist[trgt-'a']:-1;
+    }
+};
